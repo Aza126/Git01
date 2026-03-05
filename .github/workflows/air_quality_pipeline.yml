@@ -1,0 +1,31 @@
+name: Air Quality Data Pipeline 
+
+on:
+  schedule:
+    - cron: '0 * * * *' # Chay vao phut thu 0 cua moi gio
+  push:
+    branches: [ main ] # Chay ngay lap tuc khi push code moi len
+
+jobs:
+  build:
+    runs-on: ubuntu-latest # Github se bat mot may ao Ubuntu moi nhat
+
+    steps:
+    - name: Chechout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+  
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install requests pymongo dnspython
+
+    - name: Run script
+      env:
+        AIR_API_KEY: ${{ secrets.AIR_API_KEY }}
+        MONGO_URI: ${{ secrets.MONGO_URI }}
+      run: python get_air_quality_3.py
